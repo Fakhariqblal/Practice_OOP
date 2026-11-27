@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <string>
 
@@ -9,26 +10,17 @@
 
 using namespace std;
 
-// Takes text input including spaces
-string readText(const string& message)
-{
-    string value;
-
-    cout << message;
-    getline(cin >> ws, value);
-
-    return value;
-}
-
-
 int main()
 {
-    // Object which manages emergencies and rescue units
+    // Creating our DispatchCenter object
+    // This object will manage all emergencies and rescue units
+
     DispatchCenter center;
 
     int choice;
 
-    // Menu runs until user enters 0
+    // Main menu will keep running until user enters 0
+
     do
     {
         cout << "\n===== CITY DISASTER RESPONSE SYSTEM =====" << endl;
@@ -42,21 +34,29 @@ int main()
         cout << "0. Exit" << endl;
 
         cout << "Enter your choice: ";
-        if (!(cin >> choice)) return 0;
-
+        cin >> choice;
+        if (cin.fail())
+        {
+            cout << "Invalid number. Program closed." << endl;
+            return 0;
+        }
 
         // OPTION 1: Reporting an emergency
+
         if (choice == 1)
         {
             cout << "\n1. Fire" << endl;
             cout << "2. Flood" << endl;
 
             int type;
-
             cout << "Enter emergency type: ";
-            if (!(cin >> type)) return 0;
+            cin >> type;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
 
-            // Checking emergency type
             if (type != 1 && type != 2)
             {
                 cout << "Invalid emergency type." << endl;
@@ -64,46 +64,64 @@ int main()
             }
 
             int id;
-
             cout << "Enter Emergency ID: ";
-            if (!(cin >> id)) return 0;
+            cin >> id;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
 
-            string location = readText("Enter Location: ");
+            string location;
+            cout << "Enter Location: ";
+            cin >> ws;
+            getline(cin, location);
 
             int severity;
-
             cout << "Enter Severity (1-5): ";
-            if (!(cin >> severity)) return 0;
+            cin >> severity;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
 
             bool added = false;
 
-
-            // Reporting fire emergency
+            // If the emergency is Fire
             if (type == 1)
             {
                 int trapped;
-
                 cout << "Number of people trapped: ";
-                if (!(cin >> trapped)) return 0;
+                cin >> trapped;
+                if (cin.fail())
+                {
+                    cout << "Invalid number. Program closed." << endl;
+                    return 0;
+                }
 
+                // Calling our DispatchCenter function
                 added = center.reportFire(id, location,
                                           severity, trapped);
             }
 
-            // Reporting flood emergency
+            // If the emergency is Flood
             else
             {
                 int water;
-
                 cout << "Water level in cm: ";
-                if (!(cin >> water)) return 0;
+                cin >> water;
+                if (cin.fail())
+                {
+                    cout << "Invalid number. Program closed." << endl;
+                    return 0;
+                }
 
                 added = center.reportFlood(id, location,
                                            severity, water);
             }
 
-
-            // Checking if emergency was added
+            // Checking if emergency was successfully added
             if (added)
             {
                 cout << "Emergency reported successfully." << endl;
@@ -115,17 +133,21 @@ int main()
             }
         }
 
-
         // OPTION 2: Registering a rescue unit
+
         else if (choice == 2)
         {
             cout << "\n1. Fire Truck" << endl;
             cout << "2. Rescue Boat" << endl;
 
             int type;
-
             cout << "Enter rescue unit type: ";
-            if (!(cin >> type)) return 0;
+            cin >> type;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
 
             if (type != 1 && type != 2)
             {
@@ -134,18 +156,23 @@ int main()
             }
 
             int id;
-
             cout << "Enter Unit ID: ";
-            if (!(cin >> id)) return 0;
+            cin >> id;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
 
-            string name = readText("Enter Unit Name: ");
+            string name;
+            cout << "Enter Unit Name: ";
+            cin >> ws;
+            getline(cin, name);
 
-
-            // Parent class pointer
+            // Parent class pointer for rescue units
             RescueUnit* unit = nullptr;
 
-
-            // Creating rescue unit according to its type
+            // Creating the object according to selected type
             if (type == 1)
             {
                 unit = new FireTruck(id, name);
@@ -155,15 +182,16 @@ int main()
                 unit = new RescueBoat(id, name);
             }
 
-
             // Registering the unit in DispatchCenter
-            if (center.registerUnit(unit))
+            bool registered = center.registerUnit(unit);
+            if (registered)
             {
                 cout << "Rescue unit registered successfully." << endl;
             }
             else
             {
-                // Delete object if registration fails
+                // If registration fails, center has not stored it
+                // So we have to delete the object ourselves
                 delete unit;
 
                 cout << "Could not register rescue unit." << endl;
@@ -171,37 +199,48 @@ int main()
             }
         }
 
-
         // OPTION 3: Viewing all records
+
         else if (choice == 3)
         {
             cout << "\n----- EMERGENCIES -----" << endl;
 
-            // Display all emergencies
+            // Displays all fire and flood emergencies
             center.viewEmergencies();
 
             cout << "\n----- RESCUE UNITS -----" << endl;
 
-            // Display all rescue units
+            // Displays all registered fire trucks and boats
             center.viewUnits();
         }
 
-
         // OPTION 4: Manually dispatching a rescue unit
+
         else if (choice == 4)
         {
             int incidentId;
-
             cout << "Enter Emergency ID: ";
-            if (!(cin >> incidentId)) return 0;
+            cin >> incidentId;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
 
             int unitId;
-
             cout << "Enter Rescue Unit ID: ";
-            if (!(cin >> unitId)) return 0;
+            cin >> unitId;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
 
+            // DispatchCenter will check:
+            // Does the emergency exist?
+            // Is the unit available?
+            // Can the unit handle this emergency?
 
-            // Checks ID, availability and compatibility
             bool dispatched = center.dispatch(incidentId, unitId);
 
             if (dispatched)
@@ -215,38 +254,45 @@ int main()
             }
         }
 
-
         // OPTION 5: Searching for an emergency
+
         else if (choice == 5)
         {
             cout << "\n1. Search by ID" << endl;
             cout << "2. Search by Location" << endl;
 
             int searchType;
-
             cout << "Enter search type: ";
-            if (!(cin >> searchType)) return 0;
-
+            cin >> searchType;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
 
             // Pointer to store the emergency we find
             Emergency* result = nullptr;
 
-
-            // Searching by ID
             if (searchType == 1)
             {
                 int id;
-
                 cout << "Enter Emergency ID: ";
-                if (!(cin >> id)) return 0;
+                cin >> id;
+                if (cin.fail())
+                {
+                    cout << "Invalid number. Program closed." << endl;
+                    return 0;
+                }
 
                 result = center.findIncident(id);
             }
 
-            // Searching by location
             else if (searchType == 2)
             {
-                string location = readText("Enter Location: ");
+                string location;
+                cout << "Enter Location: ";
+                cin >> ws;
+                getline(cin, location);
 
                 result = center.findIncident(location);
             }
@@ -257,55 +303,58 @@ int main()
                 continue;
             }
 
-
-            // Checking if emergency was found
+            // If result is nullptr, no emergency was found
             if (result == nullptr)
             {
                 cout << "Emergency not found." << endl;
             }
             else
             {
-                // Calls display of the respective child class
+                // Calls Fire or Flood display automatically
                 result->display();
             }
         }
 
-
-        // OPTION 6: Updating emergency severity
+        // OPTION 6: Updating severity of a pending emergency
         else if (choice == 6)
         {
             int id;
-
             cout << "Enter Emergency ID: ";
-            if (!(cin >> id)) return 0;
-
+            cin >> id;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
             int severity;
-
             cout << "Enter new severity (1-5): ";
-            if (!(cin >> severity)) return 0;
+            cin >> severity;
+            if (cin.fail())
+            {
+                cout << "Invalid number. Program closed." << endl;
+                return 0;
+            }
 
+            bool updated = center.changeSeverity(id, severity);
 
-            // Only pending emergencies can be updated
-            if (center.changeSeverity(id, severity))
+            if (updated)
             {
                 cout << "Severity updated successfully." << endl;
             }
             else
             {
-                cout << "Update failed." << endl;
-                cout << "Check ID, severity or status." << endl;
+                cout << "Update failed. Check ID, severity or status." << endl;
             }
         }
 
+        // If user enters a number other than 0 to 6
 
-        // Invalid menu choice
         else if (choice != 0)
         {
             cout << "Invalid menu choice." << endl;
         }
 
     } while (choice != 0);
-
 
     cout << "Program closed." << endl;
 
